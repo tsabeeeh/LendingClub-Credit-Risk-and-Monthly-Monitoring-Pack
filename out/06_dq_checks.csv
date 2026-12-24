@@ -1,0 +1,14 @@
+check_id,check_name,dimension,expected,actual,status
+1,Duplicate loan id,Uniqueness,0,0,PASS
+2,Loans with an unparseable issue date,Validity,0,0,PASS
+3,Loan status outside the modelled set,Validity,0,0,PASS
+4,Funded amount greater than the requested amount,Validity,0,0,PASS
+5,Missing debt-to-income ratio,Completeness,"reported, banded as Unknown",177,WARN
+6,Missing annual income,Completeness,"reported, banded as Unknown",0,WARN
+7,Charged off or defaulted loan with no last payment date,Consistency,0,481,WARN
+8,Defaulted loan whose default precedes its issue date,Validity,0,0,PASS
+9,Loan with negative exposure months,Validity,0,0,PASS
+10,FactLoans rows vs sampled staging rows,Reconciliation,501586,501586,PASS
+11,Funded amount reconciliation: FactLoans vs staging,Reconciliation,7475212100.00,7475212100.00,PASS
+12,Loans with no matching grade dimension row,Referential integrity,0,0,PASS
+13,Rows with a non-numeric loan id (excluded at load),Validity,"reported, excluded",33,WARN

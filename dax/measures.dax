@@ -1,0 +1,96 @@
+// =============================================================================
+// Credit risk pack - DAX measures
+// Model: FactLoans (grain: loan), DimDate (issue date), DimGrade, DimPurpose,
+// DimState, DimTerm, DimLoanStatus. mart.VintageSnapshot is imported as a
+// separate table for the curve visuals; it is already aggregated by vintage and
+// months on book, so its measures are simple SUMs.
+// =============================================================================
+
+// ---- Book -----------------------------------------------------------------
+Loans in Book = COUNTROWS ( FactLoans )
+
+Funded Amount = SUM ( FactLoans[FundedAmount] )
+
+Average Loan Size = DIVIDE ( [Funded Amount], [Loans in Book] )
+
+// ---- Defaults -------------------------------------------------------------
+Defaulted Loans = CALCULATE ( COUNTROWS ( FactLoans ), FactLoans[IsDefault] = 1 )
+
+Default Rate = DIVIDE ( [Defaulted Loans], [Loans in Book] )
+
+// Point-in-time default rate: only loans that have been on book long enough to
+// be judged at this horizon. This is the measure that belongs on a vintage chart.
+Default Rate at Horizon =
+VAR horizon = SELECTEDVALUE ( 'Horizon'[Months], 24 )
+VAR exposed =
+    CALCULATE ( COUNTROWS ( FactLoans ), FactLoans[MonthsOnBook] >= horizon )
+VAR defaulted =
+    CALCULATE (
+        COUNTROWS ( FactLoans ),
+        FactLoans[MonthsOnBook] >= horizon,
+        FactLoans[IsDefault] = 1,
+        FactLoans[MonthsToDefault] <= horizon
+    )
+RETURN
+    DIVIDE ( defaulted, exposed )
+
+// ---- Loss -----------------------------------------------------------------
+Loss Amount = SUM ( FactLoans[LossAmount] )
+
+Loss Given Default = DIVIDE ( [Loss Amount], CALCULATE ( SUM ( FactLoans[FundedAmount] ), FactLoans[IsDefault] = 1 ) )
+
+Observed Loss Rate = DIVIDE ( [Loss Amount], [Funded Amount] )
+
+// Expected loss: PD at horizon x LGD x exposure. Deliberately a multiplication
+// of observed rates, not a model output.
+Expected Loss Rate =
+[Default Rate at Horizon] * [Loss Given Default]
+
+Expected Loss = [Funded Amount] * [Expected Loss Rate]
+
+// ---- Vintage curves (mart.VintageSnapshot) --------------------------------
+Vintage Loans = SUM ( VintageSnapshot[Loans] )
+
+Vintage Defaults = SUM ( VintageSnapshot[Defaults] )
+
+Cumulative Default Rate =
+DIVIDE ( [Vintage Defaults], [Vintage Loans] )
+
+Vintage Age Months = MAX ( VintageSnapshot[MonthsOnBook] )
+
+// ---- Delinquency ----------------------------------------------------------
+Open Delinquent Loans =
+CALCULATE (
+    COUNTROWS ( FactLoans ),
+    FactLoans[IsOpen] = 1,
+    FactLoans[StatusKey] IN { 3, 4, 5 }
+)
+
+Delinquent Rate = DIVIDE ( [Open Delinquent Loans], [Loans in Book] )
+
+// ---- Early warning --------------------------------------------------------
+Default Rate 12m =
+CALCULATE (
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( FactLoans ), FactLoans[IsDefault] = 1, FactLoans[MonthsToDefault] <= 12 ),
+        CALCULATE ( COUNTROWS ( FactLoans ), FactLoans[MonthsOnBook] >= 12 )
+    )
+)
+
+// Trailing four-quarter average, used by the early-warning flag.
+Trailing 4Q Default Rate =
+CALCULATE (
+    [Default Rate 12m],
+    DATESINPERIOD ( DimDate[FullDate], MIN ( DimDate[FullDate] ), -12, MONTH )
+)
+
+Early Warning Flag =
+IF (
+    [Default Rate 12m] > [Trailing 4Q Default Rate] * 1.25,
+    "FLAG",
+    "OK"
+)
+
+// ---- Formatting -----------------------------------------------------------
+// Rates: percentage, 2 decimals. Amounts: currency USD, thousands separator.
+// Loans: whole number, thousands separator.

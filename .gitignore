@@ -1,0 +1,5 @@
+data/raw/
+run/*.duckdb
+run/*.duckdb.wal
+__pycache__/
+*.pyc

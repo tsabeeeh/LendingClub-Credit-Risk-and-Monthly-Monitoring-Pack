@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Credit risk pack - 2018-12-31</title>
+<style>
+ body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; color:#1f2933; margin:0; padding:32px 40px; }
+ h1 { font-size:22px; margin:0 0 4px; }
+ h2 { font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:#6b7280; margin:28px 0 8px; }
+ .sub { color:#6b7280; font-size:13px; }
+ table { border-collapse:collapse; width:100%; font-size:13px; }
+ th, td { text-align:left; padding:6px 10px; border-bottom:1px solid #e5e7eb; }
+ th { background:#f8fafc; font-weight:600; color:#374151; }
+ td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+ .flag { color:#c0392b; font-weight:600; }
+ .pass { color:#2a9d8f; }
+ .warn { color:#b45309; }
+ .box { border:1px solid #e5e7eb; border-left:4px solid #1f4e79; padding:12px 16px; margin:20px 0; background:#fbfdff; }
+ .sign td { border:1px solid #d1d5db; height:34px; }
+ .foot { margin-top:28px; color:#6b7280; font-size:11px; }
+</style></head><body>
+<h1>Monthly credit risk pack</h1>
+<div class="sub">Cut-off 2018-12-31 &middot; generated 2026-12-24 16:47 &middot; run #99 &middot;
+status <strong>SUCCESS</strong> &middot; <strong>PENDING REVIEW</strong></div>
+
+<div class="box">
+<strong>What this pack is.</strong> A monthly read of the loan book built from the warehouse at a fixed
+cut-off date. Default is measured as the last payment falling within the exposure window; it is a proxy
+for the charge-off date, not the charge-off date itself. Figures come from the shipped SQL in
+<code>sql/</code>; nothing here is typed by hand.
+</div>
+
+<h2>Book summary</h2>
+<table><tr><th>Metric</th><th class="num">Value</th><th>Unit</th></tr>
+<tr><td>Loans in book</td><td class="num">501,586.00</td><td>loans</td></tr><tr><td>Funded amount in book</td><td class="num">7,475,212,100.00</td><td>USD</td></tr><tr><td>Default rate at 12 months on book</td><td class="num">6.03</td><td>%</td></tr><tr><td>Default rate at 24 months on book</td><td class="num">12.85</td><td>%</td></tr><tr><td>Defaulted loans (terminal)</td><td class="num">73,701.00</td><td>loans</td></tr><tr><td>Loss on defaulted loans</td><td class="num">726,689,799.83</td><td>USD</td></tr><tr><td>Loss given default (average)</td><td class="num">61.53</td><td>%</td></tr><tr><td>Observed loss rate on the book</td><td class="num">9.72</td><td>%</td></tr>
+</table>
+
+<h2>Vintage performance at 24 months on book</h2>
+<table><tr><th>Vintage</th><th class="num">Loans</th><th class="num">Defaults</th><th class="num">Cumulative default rate</th></tr>
+<tr><td>2013-Q1</td><td class="num">6,820</td><td class="num">721</td><td class="num">10.57%</td></tr><tr><td>2013-Q2</td><td class="num">9,208</td><td class="num">1,046</td><td class="num">11.36%</td></tr><tr><td>2013-Q3</td><td class="num">11,411</td><td class="num">1,230</td><td class="num">10.78%</td></tr><tr><td>2013-Q4</td><td class="num">13,066</td><td class="num">1,387</td><td class="num">10.62%</td></tr><tr><td>2014-Q1</td><td class="num">14,243</td><td class="num">1,530</td><td class="num">10.74%</td></tr><tr><td>2014-Q2</td><td class="num">16,574</td><td class="num">1,906</td><td class="num">11.50%</td></tr><tr><td>2014-Q3</td><td class="num">17,258</td><td class="num">2,066</td><td class="num">11.97%</td></tr><tr><td>2014-Q4</td><td class="num">22,351</td><td class="num">2,781</td><td class="num">12.44%</td></tr><tr><td>2015-Q1</td><td class="num">25,266</td><td class="num">3,343</td><td class="num">13.23%</td></tr><tr><td>2015-Q2</td><td class="num">29,032</td><td class="num">3,981</td><td class="num">13.71%</td></tr><tr><td>2015-Q3</td><td class="num">33,127</td><td class="num">4,417</td><td class="num">13.33%</td></tr><tr><td>2015-Q4</td><td class="num">39,491</td><td class="num">5,244</td><td class="num">13.28%</td></tr><tr><td>2016-Q1</td><td class="num">40,166</td><td class="num">5,487</td><td class="num">13.66%</td></tr><tr><td>2016-Q2</td><td class="num">29,374</td><td class="num">3,980</td><td class="num">13.55%</td></tr><tr><td>2016-Q3</td><td class="num">29,668</td><td class="num">4,228</td><td class="num">14.25%</td></tr><tr><td>2016-Q4</td><td class="num">31,497</td><td class="num">4,008</td><td class="num">12.73%</td></tr>
+</table>
+
+<h2>Validation gates</h2>
+<table><tr><th>Gate</th><th>Rule</th><th>Severity</th><th>Expected</th><th>Actual</th><th>Status</th></tr>
+<tr><td>G1</td><td>Loans in book between 400,000 and 600,000</td><td>FAIL</td><td>400000-600000</td><td>501586</td><td class="pass">PASS</td></tr><tr><td>G2</td><td>12-month default rate between 2% and 20%</td><td>FAIL</td><td>2-20</td><td>6.03</td><td class="pass">PASS</td></tr><tr><td>G3</td><td>Funded amount between 5bn and 15bn BRL</td><td>FAIL</td><td>5000000000-15000000000</td><td>7475212100.00</td><td class="pass">PASS</td></tr><tr><td>G4</td><td>Loans with no grade under 1%</td><td>WARN</td><td>&lt;1</td><td>0.00</td><td class="pass">PASS</td></tr><tr><td>G5</td><td>Defaulted loans with no default date</td><td>WARN</td><td>0</td><td>481</td><td class="warn">WARN</td></tr><tr><td>G6</td><td>Maximum months on book at or below 72</td><td>FAIL</td><td>&lt;=72</td><td>71</td><td class="pass">PASS</td></tr><tr><td>G7</td><td>Minimum exposure months not negative</td><td>FAIL</td><td>&gt;=0</td><td>1</td><td class="pass">PASS</td></tr>
+</table>
+
+<h2>Items for the reviewer</h2>
+<ul><li><strong>G5</strong>: Defaulted loans with no default date (actual 481). Known characteristic; confirm it has not moved materially since last month.</li></ul><p>Reviewer must also confirm: the cut-off date is the intended month, the number of loans in book moved by less than 10% against last month, and any vintage whose 12-month default rate is flagged in <code>out/06_early_warning.csv</code> is explained in the covering note.</p>
+
+<h2>Sign-off</h2>
+<table class="sign"><tr><th style="width:34%">Role</th><th style="width:33%">Name</th><th>Date</th></tr>
+<tr><td>Prepared (automated run)</td><td>usp_BuildMonthlyRiskPack</td><td>2018-12-31</td></tr>
+<tr><td>Reviewed</td><td></td><td></td></tr>
+<tr><td>Released to distribution</td><td></td><td></td></tr>
+</table>
+
+<div class="foot">Source: LendingClub accepted loans, public extract 2007-2018Q4, 30% deterministic sample.
+Portfolio project on public data; not client work.</div>
+</body></html>

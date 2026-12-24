@@ -1,0 +1,2 @@
+sampled_loans,first_issue_date,last_issue_date,funded_amount,avg_loan_size,missing_dti_pct,defaulted_pct,current_pct
+501586,2013-01-01,2017-12-01,7475212100.0000,14903.1500,0.0400,14.6900,27.0600

@@ -1,0 +1,9 @@
+metric,value,unit
+Loans in book,501586.00,loans
+Funded amount in book,7475212100.00,USD
+Default rate at 12 months on book,6.03,%
+Default rate at 24 months on book,12.85,%
+Defaulted loans (terminal),73701.00,loans
+Loss on defaulted loans,726689799.83,USD
+Loss given default (average),61.53,%
+Observed loss rate on the book,9.72,%
