@@ -10,6 +10,13 @@ SQL Server 2022 · T-SQL · star schema · automated monthly pack · Power BI sp
 
 ---
 
+## Live dashboard
+
+[Open the interactive dashboard](https://files.instinct.com/i1a3zj234y4m-five-live-dashboards-from-my-bi/credit) to filter by vintage and grade: cumulative default by months on book, PD and LGD, expected loss and the DTI bands.
+
+It is built from this repository's own output tables, so the filters change the view and never the numbers.
+
+
 ## The ask
 
 > **From:** Head of Credit Risk
@@ -210,3 +217,7 @@ python3 automation/monthly_pack.py --engine duckdb --db run/creditrisk.duckdb --
 - **Terminal-status default only.** Loans that were ever 90 days late and then cured are not defaults
   here.
 - **Expected loss is arithmetic**, not a calibrated model: no recovery timing, no discounting.
+
+## Tools
+
+SQL Server and T-SQL · Power BI and DAX · Python · DuckDB where the project uses it.
